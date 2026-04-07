@@ -12,8 +12,6 @@ app.use((req, res, next) => {
 
 AWS.config.update({
   region: "us-east-1",
-  accessKeyId: "fake",
-  secretAccessKey: "fake",
 });
 
 const dynamoDb = new AWS.DynamoDB.DocumentClient({
