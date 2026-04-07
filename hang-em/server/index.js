@@ -5,6 +5,7 @@ const AWS = require("aws-sdk");
 const app = express();
 app.use(cors());
 app.use(express.json());
+
 app.use((req, res, next) => {
   console.log(`${req.method} ${req.url}`);
   next();
@@ -12,6 +13,8 @@ app.use((req, res, next) => {
 
 AWS.config.update({
   region: "us-east-1",
+  accessKeyId: "fake",
+  secretAccessKey: "fake",
 });
 
 const dynamoDb = new AWS.DynamoDB.DocumentClient({
@@ -39,6 +42,7 @@ app.get("/api/players/:name", async (req, res) => {
 
     res.json(result.Item);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: err.message });
   }
 });
@@ -60,8 +64,9 @@ app.post("/api/players", async (req, res) => {
       })
       .promise();
 
-    res.json(player);
+    res.status(201).json(player);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: err.message });
   }
 });
@@ -85,6 +90,7 @@ app.put("/api/players/:name", async (req, res) => {
 
     res.json(player);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: err.message });
   }
 });
