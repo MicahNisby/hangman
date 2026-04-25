@@ -1,3 +1,4 @@
+import SignupForm from "./SignupForm";
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 import { WORDS } from "./data/words";
@@ -214,6 +215,10 @@ export default function App() {
       </div>
 
       <Popup status={status} word={word} onNewGame={newGame} />
+      
+      <div style={{ marginTop: "50px" }}>
+        <SignupForm />
+      </div>
     </div>
   );
 }

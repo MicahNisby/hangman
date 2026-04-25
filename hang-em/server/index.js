@@ -21,17 +21,19 @@ const dynamoDb = new AWS.DynamoDB.DocumentClient({
   endpoint: "http://localhost:8000",
 });
 
-const TABLE_NAME = "Players";
+const PLAYERS_TABLE = "Players";
+const SIGNUPS_TABLE = "Signups";
 
 app.get("/", (req, res) => {
   res.send("API running");
 });
 
+// HANGMAN ROUTES
 app.get("/api/players/:name", async (req, res) => {
   try {
     const result = await dynamoDb
       .get({
-        TableName: TABLE_NAME,
+        TableName: PLAYERS_TABLE,
         Key: { name: req.params.name },
       })
       .promise();
@@ -42,7 +44,6 @@ app.get("/api/players/:name", async (req, res) => {
 
     res.json(result.Item);
   } catch (err) {
-    console.error(err);
     res.status(500).json({ error: err.message });
   }
 });
@@ -59,14 +60,13 @@ app.post("/api/players", async (req, res) => {
 
     await dynamoDb
       .put({
-        TableName: TABLE_NAME,
+        TableName: PLAYERS_TABLE,
         Item: player,
       })
       .promise();
 
     res.status(201).json(player);
   } catch (err) {
-    console.error(err);
     res.status(500).json({ error: err.message });
   }
 });
@@ -83,14 +83,68 @@ app.put("/api/players/:name", async (req, res) => {
 
     await dynamoDb
       .put({
-        TableName: TABLE_NAME,
+        TableName: PLAYERS_TABLE,
         Item: player,
       })
       .promise();
 
     res.json(player);
   } catch (err) {
-    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// SIGNUP FORM ROUTES
+app.get("/api/signups", async (req, res) => {
+  try {
+    const { category } = req.query;
+
+    const result = await dynamoDb
+      .scan({
+        TableName: SIGNUPS_TABLE,
+      })
+      .promise();
+
+    let signups = result.Items || [];
+
+    if (category) {
+      signups = signups.filter((signup) => signup.category === category);
+    }
+
+    res.json(signups);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/signups", async (req, res) => {
+  try {
+    const { name, email, phone, category } = req.body;
+
+    if (!name || !email || !phone || !category) {
+      return res.status(400).json({ error: "All fields are required" });
+    }
+
+    const signup = {
+      id: Date.now().toString(),
+      name,
+      email,
+      phone,
+      category,
+      createdAt: new Date().toISOString(),
+    };
+
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+
+    await dynamoDb
+      .put({
+        TableName: SIGNUPS_TABLE,
+        Item: signup,
+      })
+      .promise();
+
+    res.status(201).json(signup);
+  } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });

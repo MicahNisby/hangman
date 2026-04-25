@@ -10,17 +10,36 @@ const dynamodb = new AWS.DynamoDB({
   endpoint: "http://localhost:8000",
 });
 
-const params = {
+// PLAYERS TABLE
+const playersTable = {
   TableName: "Players",
   KeySchema: [{ AttributeName: "name", KeyType: "HASH" }],
   AttributeDefinitions: [{ AttributeName: "name", AttributeType: "S" }],
   BillingMode: "PAY_PER_REQUEST",
 };
 
-dynamodb.createTable(params, (err, data) => {
-  if (err) {
-    console.error("Error creating table:", err);
+// SIGNUPS TABLE
+const signupsTable = {
+  TableName: "Signups",
+  KeySchema: [{ AttributeName: "id", KeyType: "HASH" }],
+  AttributeDefinitions: [{ AttributeName: "id", AttributeType: "S" }],
+  BillingMode: "PAY_PER_REQUEST",
+};
+
+// CREATE PLAYERS
+dynamodb.createTable(playersTable, (err, data) => {
+  if (err && err.code !== "ResourceInUseException") {
+    console.error("Error creating Players table:", err);
   } else {
-    console.log("Table created successfully:", data.TableDescription.TableName);
+    console.log("Players table ready");
+  }
+});
+
+// CREATE SIGNUPS
+dynamodb.createTable(signupsTable, (err, data) => {
+  if (err && err.code !== "ResourceInUseException") {
+    console.error("Error creating Signups table:", err);
+  } else {
+    console.log("Signups table ready");
   }
 });
